@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON Pretty: paste, upload, format and download JSON and log files</title>
+  <meta name="description" content="Format JSON and JSON Lines (NDJSON) logs. Paste text or upload a file (.json, .jsonl, .log, even .gz), view it highlighted or as a tree, and download the result. Runs entirely in your browser.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">
+      <img src="favicon.svg" alt="" width="26" height="26">
+      <span class="name">JSON Pretty</span>
+      <span class="tag">paste · upload · format · download</span>
+    </a>
+    <div class="top-actions">
+      <span class="privacy" title="All parsing happens locally. The page is not allowed to make network requests.">Runs locally: your data never leaves the browser</span>
+      <button id="themeBtn" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2v14a7 7 0 0 1 0-14Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/yadnyeshkolte/json-pretty" title="Source on GitHub" aria-label="Source on GitHub" rel="noopener">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="panes">
+    <section class="pane" id="inPane" aria-label="Input">
+      <div class="bar">
+        <h2>Input</h2>
+        <div class="tools">
+          <button id="pasteBtn" type="button" title="Paste from clipboard">Paste</button>
+          <label class="btn" for="fileInput" title="Open a .json / .jsonl / .ndjson / .log / .txt / .gz file">Upload file</label>
+          <input type="file" id="fileInput" hidden>
+          <select id="mode" title="How to read the input" aria-label="Input mode">
+            <option value="auto">Auto-detect</option>
+            <option value="json">Single JSON</option>
+            <option value="lines">JSON Lines / logs</option>
+          </select>
+          <button id="clearBtn" type="button" title="Clear input">Clear</button>
+        </div>
+      </div>
+      <div class="edit-wrap">
+        <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="Paste JSON or JSON log lines here, drop a file anywhere on the page, or click Upload file.&#10;&#10;Ctrl/Cmd + Enter formats right away."></textarea>
+        <div id="bigNote" class="big-note" hidden></div>
+      </div>
+      <div class="foot" id="inInfo">&nbsp;</div>
+    </section>
+
+    <section class="pane" id="outPane" aria-label="Output">
+      <div class="bar">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-view="text" class="on">Text</button>
+          <button type="button" data-view="tree">Tree</button>
+        </div>
+        <div class="tools">
+          <span class="tree-tools" hidden>
+            <button id="expandBtn" type="button">Expand all</button>
+            <button id="collapseBtn" type="button">Collapse</button>
+          </span>
+          <select id="indent" title="Indentation" aria-label="Indentation">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tabs</option>
+            <option value="0">Minify</option>
+          </select>
+          <select id="linesOut" title="How to output JSON Lines" aria-label="JSON Lines output" hidden>
+            <option value="sep">One block per line</option>
+            <option value="array">Combine into array</option>
+          </select>
+          <label class="chk" title="Sort object keys alphabetically"><input type="checkbox" id="sortKeys"> Sort keys</label>
+          <button id="copyBtn" type="button">Copy</button>
+          <button id="dlBtn" type="button" class="primary">Download</button>
+        </div>
+      </div>
+      <div id="status" class="status" aria-live="polite"></div>
+      <div id="out" class="out">
+        <div class="empty">
+          <p class="big">Pretty output shows up here.</p>
+          <p>Paste into the box on the left, use <b>Paste</b>, <b>Upload file</b>, or drop a file anywhere.<br>
+             Works with plain JSON, JSON Lines / NDJSON, log lines that have JSON in them, and <code>.gz</code> files.</p>
+          <p class="samples">Try a sample: <button type="button" class="link" data-sample="json">JSON</button> · <button type="button" class="link" data-sample="logs">log lines</button> · <button type="button" class="link" data-sample="broken">broken JSON</button></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="drop" class="drop" hidden><div class="drop-box">Drop the file to format it</div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
